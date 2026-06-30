@@ -1,3 +1,4 @@
+#include <stdexcept>
 /*
 
 Copyright (c) 2014-2022 Jarryd Beck
@@ -301,49 +302,49 @@ template <typename T>
 T
 toLocalString(T&& t)
 {
-  return std::forward<T>(t);
+    throw std::runtime_error("STUB: not implemented");
 }
 
 inline
 std::size_t
 stringLength(const String& s)
 {
-  return s.length();
+    throw std::runtime_error("STUB: not implemented");
 }
 
 inline
 String&
 stringAppend(String&s, const String& a)
 {
-  return s.append(a);
+    throw std::runtime_error("STUB: not implemented");
 }
 
 inline
 String&
 stringAppend(String& s, std::size_t n, char c)
 {
-  return s.append(n, c);
+    throw std::runtime_error("STUB: not implemented");
 }
 
 template <typename Iterator>
 String&
 stringAppend(String& s, Iterator begin, Iterator end)
 {
-  return s.append(begin, end);
+    throw std::runtime_error("STUB: not implemented");
 }
 
 template <typename T>
 std::string
 toUTF8String(T&& t)
 {
-  return std::forward<T>(t);
+    throw std::runtime_error("STUB: not implemented");
 }
 
 inline
 bool
 empty(const std::string& s)
 {
-  return s.empty();
+    throw std::runtime_error("STUB: not implemented");
 }
 
 } // namespace cxxopts
@@ -437,14 +438,15 @@ class exception : public std::exception
   explicit exception(std::string  message)
   : m_message(std::move(message))
   {
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   CXXOPTS_NODISCARD
   const char*
   what() const noexcept override
   {
-    return m_message.c_str();
-  }
+    abort();
+}
 
   private:
   std::string m_message;
@@ -457,7 +459,8 @@ class specification : public exception
   explicit specification(const std::string& message)
   : exception(message)
   {
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 };
 
 class parsing : public exception
@@ -466,7 +469,8 @@ class parsing : public exception
   explicit parsing(const std::string& message)
   : exception(message)
   {
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 };
 
 class option_already_exists : public specification
@@ -475,7 +479,8 @@ class option_already_exists : public specification
   explicit option_already_exists(const std::string& option)
   : specification("Option " + LQUOTE + option + RQUOTE + " already exists")
   {
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 };
 
 class invalid_option_format : public specification
@@ -484,7 +489,8 @@ class invalid_option_format : public specification
   explicit invalid_option_format(const std::string& format)
   : specification("Invalid option format " + LQUOTE + format + RQUOTE)
   {
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 };
 
 class invalid_option_syntax : public parsing {
@@ -493,7 +499,8 @@ class invalid_option_syntax : public parsing {
   : parsing("Argument " + LQUOTE + text + RQUOTE +
             " starts with a - but has incorrect syntax")
   {
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 };
 
 class specified_disabled_args : public parsing {
@@ -502,7 +509,8 @@ class specified_disabled_args : public parsing {
   : parsing("Option " + LQUOTE + text + RQUOTE +
             " has disabled_args but argument was specified")
   {
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 };
 
 class no_such_option : public parsing
@@ -511,7 +519,8 @@ class no_such_option : public parsing
   explicit no_such_option(const std::string& option)
   : parsing("Option " + LQUOTE + option + RQUOTE + " does not exist")
   {
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 };
 
 class missing_argument : public parsing
@@ -522,7 +531,8 @@ class missing_argument : public parsing
       "Option " + LQUOTE + option + RQUOTE + " is missing an argument"
     )
   {
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 };
 
 class option_requires_argument : public parsing
@@ -533,7 +543,8 @@ class option_requires_argument : public parsing
       "Option " + LQUOTE + option + RQUOTE + " requires an argument"
     )
   {
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 };
 
 class gratuitous_argument_for_option : public parsing
@@ -550,7 +561,8 @@ class gratuitous_argument_for_option : public parsing
       LQUOTE + arg + RQUOTE + " given"
     )
   {
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 };
 
 class requested_option_not_present : public parsing
@@ -559,7 +571,8 @@ class requested_option_not_present : public parsing
   explicit requested_option_not_present(const std::string& option)
   : parsing("Option " + LQUOTE + option + RQUOTE + " not present")
   {
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 };
 
 class option_has_no_value : public exception
@@ -571,7 +584,8 @@ class option_has_no_value : public exception
       ("Option " + LQUOTE + option + RQUOTE + " has no value") :
       "Option has no value")
   {
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 };
 
 class incorrect_argument_type : public parsing
@@ -585,7 +599,8 @@ class incorrect_argument_type : public parsing
       "Argument " + LQUOTE + arg + RQUOTE + " failed to parse"
     )
   {
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 };
 
 } // namespace exceptions
@@ -594,20 +609,7 @@ class incorrect_argument_type : public parsing
 template <typename T>
 void throw_or_mimic(const std::string& text)
 {
-  static_assert(std::is_base_of<std::exception, T>::value,
-                "throw_or_mimic only works on std::exception and "
-                "deriving classes");
-
-#ifndef CXXOPTS_NO_EXCEPTIONS
-  // If CXXOPTS_NO_EXCEPTIONS is not defined, just throw
-  throw T{text};
-#else
-  // Otherwise manually instantiate the exception, print what() to stderr,
-  // and exit
-  T exception{text};
-  std::cerr << exception.what() << std::endl;
-  std::exit(EXIT_FAILURE);
-#endif
+    throw std::runtime_error("STUB: not implemented");
 }
 
 using OptionNames = std::vector<std::string>;
@@ -860,45 +862,17 @@ const char* const option_specifier_separator_pattern = ", *";
 
 inline IntegerDesc SplitInteger(const std::string &text)
 {
-  static const std::basic_regex<char> integer_matcher(integer_pattern);
-
-  std::smatch match;
-  std::regex_match(text, match, integer_matcher);
-
-  if (match.length() == 0)
-  {
-    throw_or_mimic<exceptions::incorrect_argument_type>(text);
-  }
-
-  IntegerDesc desc;
-  desc.negative = match[1];
-  desc.base = match[2];
-  desc.value = match[3];
-
-  if (match.length(4) > 0)
-  {
-    desc.base = match[5];
-    desc.value = "0";
-    return desc;
-  }
-
-  return desc;
+    throw std::runtime_error("STUB: not implemented");
 }
 
 inline bool IsTrueText(const std::string &text)
 {
-  static const std::basic_regex<char> truthy_matcher(truthy_pattern);
-  std::smatch result;
-  std::regex_match(text, result, truthy_matcher);
-  return !result.empty();
+    throw std::runtime_error("STUB: not implemented");
 }
 
 inline bool IsFalseText(const std::string &text)
 {
-  static const std::basic_regex<char> falsy_matcher(falsy_pattern);
-  std::smatch result;
-  std::regex_match(text, result, falsy_matcher);
-  return !result.empty();
+    throw std::runtime_error("STUB: not implemented");
 }
 
 // Gets the option names specified via a single, comma-separated string,
@@ -906,50 +880,12 @@ inline bool IsFalseText(const std::string &text)
 // (without considering which or how many are single-character)
 inline OptionNames split_option_names(const std::string &text)
 {
-  static const std::basic_regex<char> option_specifier_matcher(option_specifier_pattern);
-  if (!std::regex_match(text.c_str(), option_specifier_matcher))
-  {
-    throw_or_mimic<exceptions::invalid_option_format>(text);
-  }
-
-  OptionNames split_names;
-
-  static const std::basic_regex<char> option_specifier_separator_matcher(option_specifier_separator_pattern);
-  constexpr int use_non_matches { -1 };
-  auto token_iterator = std::sregex_token_iterator(
-    text.begin(), text.end(), option_specifier_separator_matcher, use_non_matches);
-  std::copy(token_iterator, std::sregex_token_iterator(), std::back_inserter(split_names));
-  return split_names;
+    throw std::runtime_error("STUB: not implemented");
 }
 
 inline ArguDesc ParseArgument(const char *arg, bool &matched)
 {
-  static const std::basic_regex<char> option_matcher(option_pattern);
-  std::match_results<const char*> result;
-  std::regex_match(arg, result, option_matcher);
-  matched = !result.empty();
-
-  ArguDesc argu_desc;
-  if (matched) {
-    if(result[LONG_NAME_IDX].length() > 0) {
-      argu_desc.arg_name = result[LONG_NAME_IDX].str();
-      argu_desc.set_value = result[LONG_MATCH_IDX].length() > 0;
-      argu_desc.value = result[LONG_MATCH_VALUE_IDX].str();
-    }
-    else if (result[SHORT_NAME_IDX].length() > 0)
-    {
-      argu_desc.grouping = true;
-      argu_desc.arg_name = result[SHORT_NAME_IDX].str();
-      if(result[SHORT_MATCH_IDX].length() > 0){
-        argu_desc.set_value = true;
-        argu_desc.value = result[SHORT_MATCH_VALUE_IDX].str();
-      } else {
-        argu_desc.arg_name += result[SHORT_GROUPING_IDX].str();
-      }
-    }
-  }
-
-  return argu_desc;
+    throw std::runtime_error("STUB: not implemented");
 }
 
 #endif  // CXXOPTS_NO_REGEX
@@ -968,21 +904,8 @@ struct SignedCheck<T, true>
   void
   operator()(bool negative, U u, const std::string& text)
   {
-    if (negative)
-    {
-      if (u > static_cast<U>((std::numeric_limits<T>::min)()))
-      {
-        throw_or_mimic<exceptions::incorrect_argument_type>(text);
-      }
-    }
-    else
-    {
-      if (u > static_cast<U>((std::numeric_limits<T>::max)()))
-      {
-        throw_or_mimic<exceptions::incorrect_argument_type>(text);
-      }
-    }
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 };
 
 template <typename T>
@@ -990,35 +913,23 @@ struct SignedCheck<T, false>
 {
   template <typename U>
   void
-  operator()(bool, U, const std::string&) const {}
+  operator()(bool, U, const std::string&) const {
+    throw std::runtime_error("STUB: not implemented");
+}
 };
 
 template <typename T, typename U>
 void
 check_signed_range(bool negative, U value, const std::string& text)
 {
-  SignedCheck<T, std::numeric_limits<T>::is_signed>()(negative, value, text);
+    throw std::runtime_error("STUB: not implemented");
 }
 
 template <typename T>
 void
 floating_point_parser(const std::string& text, T& value, T (*parser)(const char*, char**))
 {
-  if (text.empty())
-  {
-    throw_or_mimic<exceptions::incorrect_argument_type>(text);
-  }
-
-  char* end = nullptr;
-  errno = 0;
-  const auto result = parser(text.c_str(), &end);
-
-  if (end == text.c_str() || errno == ERANGE)
-  {
-    throw_or_mimic<exceptions::incorrect_argument_type>(text);
-  }
-
-  value = result;
+    throw std::runtime_error("STUB: not implemented");
 }
 
 } // namespace detail
@@ -1027,101 +938,27 @@ template <typename R, typename T>
 void
 checked_negate(R& r, T&& t, const std::string&, std::true_type)
 {
-  // if we got to here, then `t` is a positive number that fits into
-  // `R`. So to avoid MSVC C4146, we first cast it to `R`.
-  // See https://github.com/jarro2783/cxxopts/issues/62 for more details.
-  r = static_cast<R>(-static_cast<R>(t-1)-1);
+    throw std::runtime_error("STUB: not implemented");
 }
 
 template <typename R, typename T>
 void
 checked_negate(R&, T&&, const std::string& text, std::false_type)
 {
-  throw_or_mimic<exceptions::incorrect_argument_type>(text);
+    throw std::runtime_error("STUB: not implemented");
 }
 
 template <typename T>
 void
 integer_parser(const std::string& text, T& value)
 {
-  parser_tool::IntegerDesc int_desc = parser_tool::SplitInteger(text);
-
-  using US = typename std::make_unsigned<T>::type;
-  constexpr bool is_signed = std::numeric_limits<T>::is_signed;
-
-  const bool          negative    = int_desc.negative.length() > 0;
-  const uint8_t       base        = int_desc.base.length() > 0 ? 16 : 10;
-  const std::string & value_match = int_desc.value;
-
-  US result = 0;
-
-  for (char ch : value_match)
-  {
-    US digit = 0;
-
-    if (ch >= '0' && ch <= '9')
-    {
-      digit = static_cast<US>(ch - '0');
-    }
-    else if (base == 16 && ch >= 'a' && ch <= 'f')
-    {
-      digit = static_cast<US>(ch - 'a' + 10);
-    }
-    else if (base == 16 && ch >= 'A' && ch <= 'F')
-    {
-      digit = static_cast<US>(ch - 'A' + 10);
-    }
-    else
-    {
-      throw_or_mimic<exceptions::incorrect_argument_type>(text);
-    }
-
-    US limit = 0;
-    if (negative)
-    {
-      // |min| equals max + 1 for two's-complement signed types; computing it
-      // via std::abs(min) is undefined behaviour (e.g. abs(INT64_MIN)). Build
-      // the same value in unsigned arithmetic instead. For unsigned T this
-      // intentionally wraps to 0, matching the previous std::abs(0) result.
-      limit = static_cast<US>(static_cast<US>((std::numeric_limits<T>::max)()) + US{1});
-    }
-    else
-    {
-      limit = (std::numeric_limits<T>::max)();
-    }
-
-    if (base != 0 && result > limit / base)
-    {
-      throw_or_mimic<exceptions::incorrect_argument_type>(text);
-    }
-    if (result * base > limit - digit)
-    {
-      throw_or_mimic<exceptions::incorrect_argument_type>(text);
-    }
-
-    result = static_cast<US>(result * base + digit);
-  }
-
-  detail::check_signed_range<T>(negative, result, text);
-
-  if (negative)
-  {
-    checked_negate<T>(value, result, text, std::integral_constant<bool, is_signed>());
-  }
-  else
-  {
-    value = static_cast<T>(result);
-  }
+    throw std::runtime_error("STUB: not implemented");
 }
 
 template <typename T>
 void stringstream_parser(const std::string& text, T& value)
 {
-  std::stringstream in(text);
-  in >> value;
-  if (!in) {
-    throw_or_mimic<exceptions::incorrect_argument_type>(text);
-  }
+    throw std::runtime_error("STUB: not implemented");
 }
 
 template <typename T,
@@ -1129,54 +966,42 @@ template <typename T,
          >
 void parse_value(const std::string& text, T& value)
 {
-    integer_parser(text, value);
+    throw std::runtime_error("STUB: not implemented");
 }
 
 inline
 void
 parse_value(const std::string& text, bool& value)
 {
-  if (parser_tool::IsTrueText(text))
-  {
-    value = true;
-    return;
-  }
-
-  if (parser_tool::IsFalseText(text))
-  {
-    value = false;
-    return;
-  }
-
-  throw_or_mimic<exceptions::incorrect_argument_type>(text);
+    throw std::runtime_error("STUB: not implemented");
 }
 
 inline
 void
 parse_value(const std::string& text, std::string& value)
 {
-  value = text;
+    throw std::runtime_error("STUB: not implemented");
 }
 
 inline
 void
 parse_value(const std::string& text, float& value)
 {
-  detail::floating_point_parser(text, value, std::strtof);
+    throw std::runtime_error("STUB: not implemented");
 }
 
 inline
 void
 parse_value(const std::string& text, double& value)
 {
-  detail::floating_point_parser(text, value, std::strtod);
+    throw std::runtime_error("STUB: not implemented");
 }
 
 inline
 void
 parse_value(const std::string& text, long double& value)
 {
-  detail::floating_point_parser(text, value, std::strtold);
+    throw std::runtime_error("STUB: not implemented");
 }
 
 // The fallback parser. It uses the stringstream parser to parse all types
@@ -1187,7 +1012,7 @@ template <typename T,
          >
 void
 parse_value(const std::string& text, T& value) {
-  stringstream_parser(text, value);
+    throw std::runtime_error("STUB: not implemented");
 }
 
 #ifdef CXXOPTS_HAS_OPTIONAL
@@ -1195,9 +1020,7 @@ template <typename T>
 void
 parse_value(const std::string& text, std::optional<T>& value)
 {
-  T result;
-  parse_value(text, result);
-  value = std::move(result);
+    throw std::runtime_error("STUB: not implemented");
 }
 #endif
 
@@ -1206,19 +1029,14 @@ inline
 void
 parse_value(const std::string& text, std::filesystem::path& value)
 {
-  value.assign(text);
+    throw std::runtime_error("STUB: not implemented");
 }
 #endif
 
 inline
 void parse_value(const std::string& text, char& c)
 {
-  if (text.length() != 1)
-  {
-    throw_or_mimic<exceptions::incorrect_argument_type>(text);
-  }
-
-  c = text[0];
+    throw std::runtime_error("STUB: not implemented");
 }
 
 template<typename T> void add_value(const std::string& text, std::vector<T>& value);
@@ -1227,30 +1045,21 @@ template <typename T>
 void
 parse_value(const std::string& text, std::vector<T>& value)
 {
-  if (text.empty()) {
-    return;
-  }
-  std::stringstream in(text);
-  std::string token;
-  while(!in.eof() && std::getline(in, token, CXXOPTS_VECTOR_DELIMITER)) {
-    add_value(token, value);
-  }
+    throw std::runtime_error("STUB: not implemented");
 }
 
 template <typename T>
 void
 add_value(const std::string& text, T& value)
 {
-  parse_value(text, value);
+    throw std::runtime_error("STUB: not implemented");
 }
 
 template <typename T>
 void
 add_value(const std::string& text, std::vector<T>& value)
 {
-  T v;
-  add_value(text, v);
-  value.emplace_back(std::move(v));
+    throw std::runtime_error("STUB: not implemented");
 }
 
 template <typename T>
@@ -1275,12 +1084,14 @@ class abstract_value : public Value
   : m_result(std::make_shared<T>())
   , m_store(m_result.get())
   {
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   explicit abstract_value(T* t)
   : m_store(t)
   {
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   ~abstract_value() override = default;
 
@@ -1288,115 +1099,92 @@ class abstract_value : public Value
 
   abstract_value(const abstract_value& rhs)
   {
-    if (rhs.m_result)
-    {
-      m_result = std::make_shared<T>();
-      m_store = m_result.get();
-    }
-    else
-    {
-      m_store = rhs.m_store;
-    }
-
-    m_default = rhs.m_default;
-    m_implicit = rhs.m_implicit;
-    m_default_value = rhs.m_default_value;
-    m_implicit_value = rhs.m_implicit_value;
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   void
   add(const std::string& text) const override
   {
-    add_value(text, *m_store);
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   void
   parse(const std::string& text) const override
   {
-    parse_value(text, *m_store);
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   bool
   is_container() const override
   {
-    return type_is_container<T>::value;
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   void
   parse() const override
   {
-    parse_value(m_default_value, *m_store);
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   bool
   has_default() const override
   {
-    return m_default;
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   bool
   has_implicit() const override
   {
-    return m_implicit;
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   bool
   has_disabled_args() const override
   {
-    return m_implicit && (m_implicit_arg_policy == ImplicitArgPolicy::Disabled);
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   std::shared_ptr<Value>
   default_value(const std::string& value) override
   {
-    m_default = true;
-    m_default_value = value;
-    return shared_from_this();
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   std::shared_ptr<Value>
   implicit_value(const std::string& value, ImplicitArgPolicy arg_policy = ImplicitArgPolicy::Enabled) override
   {
-    m_implicit = true;
-    m_implicit_value = value;
-    m_implicit_arg_policy = arg_policy;
-    return shared_from_this();
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   std::shared_ptr<Value>
   no_implicit_value() override
   {
-    m_implicit = false;
-    return shared_from_this();
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   std::string
   get_default_value() const override
   {
-    return m_default_value;
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   std::string
   get_implicit_value() const override
   {
-    return m_implicit_value;
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   bool
   is_boolean() const override
   {
-    return std::is_same<T, bool>::value;
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   const T&
   get() const
   {
-    if (m_store == nullptr)
-    {
-      return *m_result;
-    }
-    return *m_store;
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   protected:
   std::shared_ptr<T> m_result{};
@@ -1422,8 +1210,8 @@ class standard_value : public abstract_value<T>
   std::shared_ptr<Value>
   clone() const override
   {
-    return std::make_shared<standard_value<T>>(*this);
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 };
 
 template <>
@@ -1432,32 +1220,28 @@ class standard_value<bool> : public abstract_value<bool>
   public:
   standard_value()
   {
-    set_default_and_implicit();
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   explicit standard_value(bool* b)
   : abstract_value(b)
   {
-    m_implicit = true;
-    m_implicit_value = "true";
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   std::shared_ptr<Value>
   clone() const override
   {
-    return std::make_shared<standard_value<bool>>(*this);
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   private:
 
   void
   set_default_and_implicit()
   {
-    m_default = true;
-    m_default_value = "false";
-    m_implicit = true;
-    m_implicit_value = "true";
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 };
 
 } // namespace values
@@ -1466,14 +1250,14 @@ template <typename T>
 std::shared_ptr<Value>
 value()
 {
-  return std::make_shared<values::standard_value<T>>();
+    throw std::runtime_error("STUB: not implemented");
 }
 
 template <typename T>
 std::shared_ptr<Value>
 value(T& t)
 {
-  return std::make_shared<values::standard_value<T>>(&t);
+    throw std::runtime_error("STUB: not implemented");
 }
 
 class OptionAdder;
@@ -1483,8 +1267,7 @@ inline
 const std::string&
 first_or_empty(const OptionNames& long_names)
 {
-  static const std::string empty{""};
-  return long_names.empty() ? empty : long_names.front();
+    throw std::runtime_error("STUB: not implemented");
 }
 
 class OptionDetails
@@ -1503,15 +1286,16 @@ class OptionDetails
   , m_value(std::move(val))
   , m_count(0)
   {
-    m_hash = std::hash<std::string>{}(first_long_name() + m_short);
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   OptionDetails(const OptionDetails& rhs)
   : m_desc(rhs.m_desc)
   , m_value(rhs.m_value->clone())
   , m_count(rhs.m_count)
   {
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   OptionDetails(OptionDetails&& rhs) = default;
 
@@ -1519,55 +1303,55 @@ class OptionDetails
   const String&
   description() const
   {
-    return m_desc;
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   CXXOPTS_NODISCARD
   const Value&
   value() const {
-      return *m_value;
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   CXXOPTS_NODISCARD
   std::shared_ptr<Value>
   make_storage() const
   {
-    return m_value->clone();
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   CXXOPTS_NODISCARD
   const std::string&
   short_name() const
   {
-    return m_short;
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   CXXOPTS_NODISCARD
   const std::string&
   first_long_name() const
   {
-    return first_or_empty(m_long);
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   CXXOPTS_NODISCARD
   const std::string&
   essential_name() const
   {
-    return m_long.empty() ? m_short : m_long.front();
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   CXXOPTS_NODISCARD
   const OptionNames &
   long_names() const
   {
-    return m_long;
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   std::size_t
   hash() const
   {
-    return m_hash;
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   private:
   std::string m_short{};
@@ -1610,11 +1394,8 @@ class OptionValue
     const std::string& text
   )
   {
-    ensure_value(details);
-    ++m_count;
-    m_value->add(text);
-    m_long_names = &details->long_names();
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   void
   parse
@@ -1623,26 +1404,20 @@ class OptionValue
     const std::string& text
   )
   {
-    ensure_value(details);
-    ++m_count;
-    m_value->parse(text);
-    m_long_names = &details->long_names();
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   void
   parse_default(const std::shared_ptr<const OptionDetails>& details)
   {
-    ensure_value(details);
-    m_default = true;
-    m_long_names = &details->long_names();
-    m_value->parse();
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   void
   parse_no_value(const std::shared_ptr<const OptionDetails>& details)
   {
-    m_long_names = &details->long_names();
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
 #if defined(CXXOPTS_NULL_DEREF_IGNORE)
 CXXOPTS_DIAGNOSTIC_PUSH
@@ -1653,8 +1428,8 @@ CXXOPTS_IGNORE_WARNING("-Wnull-dereference")
   std::size_t
   count() const noexcept
   {
-    return m_count;
-  }
+    abort();
+}
 
 #if defined(CXXOPTS_NULL_DEREF_IGNORE)
 CXXOPTS_DIAGNOSTIC_POP
@@ -1665,42 +1440,31 @@ CXXOPTS_DIAGNOSTIC_POP
   bool
   has_default() const noexcept
   {
-    return m_default;
-  }
+    abort();
+}
 
   template <typename T>
   const T&
   as() const
   {
-    if (m_value == nullptr) {
-        throw_or_mimic<exceptions::option_has_no_value>(
-            m_long_names == nullptr ? "" : first_or_empty(*m_long_names));
-    }
-
-    return CXXOPTS_RTTI_CAST<const values::standard_value<T>&>(*m_value).get();
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
 #ifdef CXXOPTS_HAS_OPTIONAL
   template <typename T>
   std::optional<T>
   as_optional() const
   {
-    if (m_value == nullptr) {
-      return std::nullopt;
-    }
-    return as<T>();
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 #endif
 
   private:
   void
   ensure_value(const std::shared_ptr<const OptionDetails>& details)
   {
-    if (m_value == nullptr)
-    {
-      m_value = details->make_storage();
-    }
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
 
   const OptionNames * m_long_names = nullptr;
@@ -1718,30 +1482,29 @@ class KeyValue
   : m_key(std::move(key_))
   , m_value(std::move(value_))
   {
-  }
+    abort();
+}
 
   CXXOPTS_NODISCARD
   const std::string&
   key() const
   {
-    return m_key;
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   CXXOPTS_NODISCARD
   const std::string&
   value() const
   {
-    return m_value;
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   template <typename T>
   T
   as() const
   {
-    T result;
-    values::parse_value(m_value, result);
-    return result;
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   private:
   std::string m_key;
@@ -1773,63 +1536,39 @@ CXXOPTS_IGNORE_WARNING("-Weffc++")
     Iterator(const ParseResult *pr, bool end=false)
     : m_pr(pr)
     {
-      if (end)
-      {
-        m_sequential = false;
-        m_iter = m_pr->m_defaults.end();
-      }
-      else
-      {
-        m_sequential = true;
-        m_iter = m_pr->m_sequential.begin();
-
-        if (m_iter == m_pr->m_sequential.end())
-        {
-          m_sequential = false;
-          m_iter = m_pr->m_defaults.begin();
-        }
-      }
-    }
+    throw std::runtime_error("STUB: not implemented");
+}
 CXXOPTS_DIAGNOSTIC_POP
 
     Iterator& operator++()
     {
-      ++m_iter;
-      if(m_sequential && m_iter == m_pr->m_sequential.end())
-      {
-        m_sequential = false;
-        m_iter = m_pr->m_defaults.begin();
-        return *this;
-      }
-      return *this;
-    }
+    throw std::runtime_error("STUB: not implemented");
+}
 
     Iterator operator++(int)
     {
-      Iterator retval = *this;
-      ++(*this);
-      return retval;
-    }
+    throw std::runtime_error("STUB: not implemented");
+}
 
     bool operator==(const Iterator& other) const
     {
-      return (m_sequential == other.m_sequential) && (m_iter == other.m_iter);
-    }
+    throw std::runtime_error("STUB: not implemented");
+}
 
     bool operator!=(const Iterator& other) const
     {
-      return !(*this == other);
-    }
+    throw std::runtime_error("STUB: not implemented");
+}
 
     const KeyValue& operator*()
     {
-      return *m_iter;
-    }
+    throw std::runtime_error("STUB: not implemented");
+}
 
     const KeyValue* operator->()
     {
-      return m_iter.operator->();
-    }
+    throw std::runtime_error("STUB: not implemented");
+}
 
     private:
     const ParseResult* m_pr;
@@ -1848,7 +1587,8 @@ CXXOPTS_DIAGNOSTIC_POP
   , m_defaults(std::move(default_opts))
   , m_unmatched(std::move(unmatched_args))
   {
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   ParseResult& operator=(ParseResult&&) = default;
   ParseResult& operator=(const ParseResult&) = default;
@@ -1856,110 +1596,65 @@ CXXOPTS_DIAGNOSTIC_POP
   Iterator
   begin() const
   {
-    return Iterator(this);
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   Iterator
   end() const
   {
-    return Iterator(this, true);
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   std::size_t
   count(const std::string& o) const
   {
-    auto iter = m_keys.find(o);
-    if (iter == m_keys.end())
-    {
-      return 0;
-    }
-
-    auto viter = m_values.find(iter->second);
-
-    if (viter == m_values.end())
-    {
-      return 0;
-    }
-
-    return viter->second.count();
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   bool
   contains(const std::string& o) const
   {
-    return static_cast<bool>(count(o));
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   const OptionValue&
   operator[](const std::string& option) const
   {
-    auto iter = m_keys.find(option);
-
-    if (iter == m_keys.end())
-    {
-      throw_or_mimic<exceptions::requested_option_not_present>(option);
-    }
-
-    auto viter = m_values.find(iter->second);
-
-    if (viter == m_values.end())
-    {
-      throw_or_mimic<exceptions::requested_option_not_present>(option);
-    }
-
-    return viter->second;
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
 #ifdef CXXOPTS_HAS_OPTIONAL
   template <typename T>
   std::optional<T>
   as_optional(const std::string& option) const
   {
-    auto iter = m_keys.find(option);
-    if (iter != m_keys.end())
-    {
-      auto viter = m_values.find(iter->second);
-      if (viter != m_values.end())
-      {
-        return viter->second.as_optional<T>();
-      }
-    }
-    return std::nullopt;
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 #endif
 
   const std::vector<KeyValue>&
   arguments() const
   {
-    return m_sequential;
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   const std::vector<std::string>&
   unmatched() const
   {
-    return m_unmatched;
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   const std::vector<KeyValue>&
   defaults() const
   {
-    return m_defaults;
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   const std::string
   arguments_string() const
   {
-    std::string result;
-    for(const auto& kv: m_sequential)
-    {
-      result += kv.key() + " = " + kv.value() + "\n";
-    }
-    for(const auto& kv: m_defaults)
-    {
-      result += kv.key() + " = " + kv.value() + " " + "(default)" + "\n";
-    }
-    return result;
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   private:
   NameHashMap m_keys{};
@@ -1983,7 +1678,8 @@ struct Option
   , value_(std::move(value))
   , arg_help_(std::move(arg_help))
   {
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   std::string opts_;
   std::string desc_;
@@ -2003,7 +1699,8 @@ class OptionParser
   , m_positional(positional)
   , m_allow_unrecognised(allow_unrecognised)
   {
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   ParseResult
   parse(int argc, const char* const* argv);
@@ -2068,49 +1765,44 @@ class Options
   , m_tab_expansion(false)
   , m_options(std::make_shared<OptionMap>())
   {
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   Options&
   positional_help(std::string help_text)
   {
-    m_positional_help = std::move(help_text);
-    return *this;
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   Options&
   custom_help(std::string help_text)
   {
-    m_custom_help = std::move(help_text);
-    return *this;
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   Options&
   show_positional_help()
   {
-    m_show_positional = true;
-    return *this;
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   Options&
   allow_unrecognised_options()
   {
-    m_allow_unrecognised = true;
-    return *this;
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   Options&
   set_width(std::size_t width)
   {
-    m_width = width;
-    return *this;
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   Options&
   set_tab_expansion(bool expansion=true)
   {
-    m_tab_expansion = expansion;
-    return *this;
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   ParseResult
   parse(int argc, const char* const* argv);
@@ -2154,10 +1846,8 @@ class Options
     std::string arg_help
   )
   {
-    OptionNames long_names;
-    long_names.emplace_back(single_long_name);
-    add_option(group, short_name, long_names, desc, value, arg_help);
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   //parse positional arguments into the given option
   void
@@ -2172,8 +1862,8 @@ class Options
   template <typename Iterator>
   void
   parse_positional(Iterator begin, Iterator end, PositionalMode mode = PositionalMode::Replace) {
-    parse_positional(std::vector<std::string>{begin, end}, mode);
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   std::string
   help(const std::vector<std::string>& groups = {}, bool print_usage=true) const;
@@ -2186,8 +1876,8 @@ class Options
 
   const std::string& program() const
   {
-    return m_program;
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   private:
 
@@ -2236,7 +1926,8 @@ class OptionAdder
   OptionAdder(Options& options, std::string group)
   : m_options(options), m_group(std::move(group))
   {
-  }
+    throw std::runtime_error("STUB: not implemented");
+}
 
   OptionAdder&
   operator()
@@ -2267,131 +1958,7 @@ wrap_text
   std::size_t start = 0 // spaces_to_append_at_newline
 )
 {
-  if(allowed == 0) return String{};
-
-  String result;
-  auto current = std::begin(text);
-  using Iterator = decltype(current);
-
-  auto startLine = current;
-  auto lastSpace = current;
-  auto contentEnd = current;
-  auto lastSpaceContentEnd = current;
-  auto size = std::size_t{};
-
-  bool firstLine = true;
-  const auto textEnd = std::end(text);
-
-  // Loop invariants at the beginning of each iteration:
-  // 1 - [std::begin(text), startLine) is already added to result
-  // 2 - currentLine [startLine, current) is not added to result yet
-  // 3 - size is the number of characters in [startLine, current)
-  //
-  // At every loop we try to include current in the currentLine.
-  // If there is a need to start a new line, we do that first.
-
-  // Treat explicit newlines as whitespace for trimming and break detection.
-  auto is_space = [](Iterator itr) -> bool {
-    return *itr == ' ' || *itr == '\t' || *itr == '\n';
-  };
-
-  // Ensure when calling begin <= end
-  auto add_line = [&firstLine, &result, start](Iterator begin, Iterator end) {
-    // begin == end means empty line
-    // Handle newlines, clamping, everything here
-    if(!firstLine) {
-      stringAppend(result, 1, '\n');
-    }
-
-    // Actual Content
-    if(begin != end) {
-      // Clamp if not the first line
-      if(!firstLine) stringAppend(result, start, ' ');
-      stringAppend(result, begin, end);
-    }
-
-    firstLine = false;
-  };
-
-  // Make the line [itr, current]
-  // It is assumed, as a special case for the below algorithm
-  // that [itr, current] doesn't contains any space.
-  // either its called with itr = std::next(current)
-  // or with an itr <= current in case of word splitting
-  auto reset_line_start = [&size, &startLine, &lastSpace, &contentEnd, &lastSpaceContentEnd, &current](Iterator itr, Iterator lineContentEnd) {
-    startLine = itr;
-    lastSpace = startLine;
-    contentEnd = lineContentEnd;
-    lastSpaceContentEnd = startLine;
-
-    size = std::distance(startLine, std::next(current));
-  };
-
-
-  for (; current != textEnd; ++current)
-  {
-    const auto currentNext = std::next(current);
-
-    if(*current == '\n') {
-      add_line(startLine, contentEnd);
-      reset_line_start(currentNext, currentNext);
-
-      // Last character is a newline. Hence there is another line to be added. An empty one
-      // And we need to do that now as we don't be doing further iterations
-      if(currentNext == textEnd) {
-        add_line(currentNext, currentNext);
-      }
-
-    } else {
-      size ++ ;
-      if(is_space(current)) {
-        lastSpace = current;
-        lastSpaceContentEnd = contentEnd;
-      } else {
-        contentEnd = currentNext;
-      }
-      bool endHere = false;
-      auto endLine = contentEnd;
-      auto nextLineStart = currentNext;
-
-      if(currentNext == textEnd) {
-        endHere = true;
-      }
-      else if(is_space(current) && size == 1) {
-        // Ignore leading spaces
-        reset_line_start(currentNext, currentNext);
-      }
-      else if(size >= allowed && !is_space(currentNext)) {
-        // Don't break. Think of cases 'abc   \nxyz' with allowed=5
-        // we will decide in the next iteration if needed
-        //
-        // Now we know currentNext is not a space:
-        // - if there is no breakable whitespace, we have to split the word
-        // - if the line ends in whitespace, split here
-        // - otherwise split from the last whitespace inside the line
-        if(lastSpace != startLine && lastSpace != current)
-        {
-          endLine = lastSpaceContentEnd;
-          nextLineStart = std::next(lastSpace);
-        }
-
-        // If the chosen break lands right before an explicit newline, let the
-        // newline branch handle it instead of forcing an extra wrapped line.
-        if(*endLine == '\n') {
-          endHere = false;
-        } else {
-          endHere = true;
-        }
-      }
-
-      if(endHere) {
-        add_line(startLine, endLine);
-        reset_line_start(nextLineStart, currentNext);
-      }
-    }
-  }
-
-  return result;
+    throw std::runtime_error("STUB: not implemented");
 }
 
 String
@@ -2400,44 +1967,7 @@ format_option
   const HelpOptionDetails& o
 )
 {
-  const auto& s = o.s;
-  const auto& l = first_or_empty(o.l);
-
-  String result = "  ";
-
-  if (!s.empty())
-  {
-    result += "-" + toLocalString(s);
-    if (!l.empty())
-    {
-      result += ",";
-    }
-  }
-  else
-  {
-    result += "   ";
-  }
-
-  if (!l.empty())
-  {
-    result += " --" + toLocalString(l);
-  }
-
-  auto arg = !o.arg_help.empty() ? toLocalString(o.arg_help) : "arg";
-
-  if (!o.is_boolean)
-  {
-    if (o.has_implicit)
-    {
-      result += " [=" + arg + "(=" + toLocalString(o.implicit_value) + ")]";
-    }
-    else
-    {
-      result += " " + arg;
-    }
-  }
-
-  return result;
+    throw std::runtime_error("STUB: not implemented");
 }
 
 String
@@ -2449,48 +1979,7 @@ format_description
   bool tab_expansion
 )
 {
-  auto desc = o.desc;
-
-  if (o.has_default && (!o.is_boolean || o.default_value != "false"))
-  {
-    if(!o.default_value.empty())
-    {
-      desc += toLocalString(" (default: " + o.default_value + ")");
-    }
-    else
-    {
-      desc += toLocalString(" (default: \"\")");
-    }
-  }
-
-
-  if (tab_expansion)
-  {
-    String desc2;
-    auto size = std::size_t{ 0 };
-    for (auto c = std::begin(desc); c != std::end(desc); ++c)
-    {
-      if (*c == '\n')
-      {
-        desc2 += *c;
-        size = 0;
-      }
-      else if (*c == '\t')
-      {
-        auto skip = 8 - size % 8;
-        stringAppend(desc2, skip, ' ');
-        size += skip;
-      }
-      else
-      {
-        desc2 += *c;
-        ++size;
-      }
-    }
-    desc = desc2;
-  }
-
-  return wrap_text(desc, allowed, start);
+    throw std::runtime_error("STUB: not implemented");
 }
 
 
@@ -2504,18 +1993,14 @@ Options::add_options
   std::initializer_list<Option> options
 )
 {
- OptionAdder option_adder(*this, group);
- for (const auto &option: options)
- {
-   option_adder(option.opts_, option.desc_, option.value_, option.arg_help_);
- }
+    throw std::runtime_error("STUB: not implemented");
 }
 
 inline
 OptionAdder
 Options::add_options(std::string group)
 {
-  return OptionAdder(*this, std::move(group));
+    throw std::runtime_error("STUB: not implemented");
 }
 
 inline
@@ -2528,55 +2013,21 @@ OptionAdder::operator()
   std::string arg_help
 )
 {
-  OptionNames option_names = values::parser_tool::split_option_names(opts);
-    // Note: All names will be non-empty; but we must separate the short
-    // (length-1) and longer names
-  std::string short_name {""};
-  auto first_short_name_iter =
-    std::stable_partition(option_names.begin(), option_names.end(),
-      [&](const std::string& name) { return name.length() > 1; }
-    );
-  auto num_length_1_names = (option_names.end() - first_short_name_iter);
-  switch(num_length_1_names) {
-  case 1:
-    short_name = *first_short_name_iter;
-    option_names.erase(first_short_name_iter);
-    CXXOPTS_FALLTHROUGH;
-  case 0:
-    break;
-  default:
-    throw_or_mimic<exceptions::invalid_option_format>(opts);
-  };
-
-  m_options.add_option
-  (
-    m_group,
-    short_name,
-    option_names,
-    desc,
-    value,
-    std::move(arg_help)
-  );
-
-  return *this;
+    throw std::runtime_error("STUB: not implemented");
 }
 
 inline
 void
 OptionParser::parse_default(const std::shared_ptr<OptionDetails>& details)
 {
-  // TODO: remove the duplicate code here
-  auto& store = m_parsed[details->hash()];
-  store.parse_default(details);
-  m_defaults.emplace_back(details->essential_name(), details->value().get_default_value());
+    throw std::runtime_error("STUB: not implemented");
 }
 
 inline
 void
 OptionParser::parse_no_value(const std::shared_ptr<OptionDetails>& details)
 {
-  auto& store = m_parsed[details->hash()];
-  store.parse_no_value(details);
+    throw std::runtime_error("STUB: not implemented");
 }
 
 inline
@@ -2588,11 +2039,7 @@ OptionParser::parse_option
   const std::string& arg
 )
 {
-  auto hash = value->hash();
-  auto& result = m_parsed[hash];
-  result.parse(value, arg);
-
-  m_sequential.emplace_back(value->essential_name(), arg);
+    throw std::runtime_error("STUB: not implemented");
 }
 
 inline
@@ -2606,307 +2053,62 @@ OptionParser::checked_parse_arg
   const std::string& name
 )
 {
-  if (current + 1 >= argc)
-  {
-    if (value->value().has_implicit())
-    {
-      parse_option(value, name, value->value().get_implicit_value());
-    }
-    else
-    {
-      throw_or_mimic<exceptions::missing_argument>(name);
-    }
-  }
-  else
-  {
-    if (value->value().has_implicit())
-    {
-      parse_option(value, name, value->value().get_implicit_value());
-    }
-    else
-    {
-      parse_option(value, name, argv[current + 1]);
-      ++current;
-    }
-  }
+    throw std::runtime_error("STUB: not implemented");
 }
 
 inline
 void
 OptionParser::add_to_option(const std::shared_ptr<OptionDetails>& value, const std::string& arg)
 {
-  auto hash = value->hash();
-  auto& result = m_parsed[hash];
-  result.add(value, arg);
-
-  m_sequential.emplace_back(value->essential_name(), arg);
+    throw std::runtime_error("STUB: not implemented");
 }
 
 inline
 bool
 OptionParser::consume_positional(const std::string& a, PositionalListIterator& next)
 {
-  while (next != m_positional.end())
-  {
-    auto iter = m_options.find(*next);
-    if (iter != m_options.end())
-    {
-      if (!iter->second->value().is_container())
-      {
-        auto& result = m_parsed[iter->second->hash()];
-        if (result.count() == 0)
-        {
-          add_to_option(iter->second, a);
-          ++next;
-          return true;
-        }
-        ++next;
-        continue;
-      }
-      add_to_option(iter->second, a);
-      return true;
-    }
-    throw_or_mimic<exceptions::no_such_option>(*next);
-  }
-
-  return false;
+    throw std::runtime_error("STUB: not implemented");
 }
 
 inline
 void
 Options::parse_positional(std::string option, PositionalMode mode)
 {
-  parse_positional(std::vector<std::string>{std::move(option)}, mode);
+    throw std::runtime_error("STUB: not implemented");
 }
 
 inline
 void
 Options::parse_positional(std::vector<std::string> options, PositionalMode mode)
 {
-  switch(mode){
-    case PositionalMode::Replace:
-      m_positional = std::move(options);
-      m_positional_set = std::unordered_set<std::string>(m_positional.begin(), m_positional.end());
-      break;
-    case PositionalMode::Append:
-      m_positional.insert(m_positional.end(), options.begin(), options.end());
-      m_positional_set.insert(options.begin(), options.end());
-      break;
-  }
+    throw std::runtime_error("STUB: not implemented");
 }
 
 inline
 void
 Options::parse_positional(std::initializer_list<std::string> options, PositionalMode mode)
 {
-  parse_positional(std::vector<std::string>(options), mode);
+    throw std::runtime_error("STUB: not implemented");
 }
 
 inline
 ParseResult
 Options::parse(int argc, const char* const* argv)
 {
-  OptionParser parser(*m_options, m_positional, m_allow_unrecognised);
-
-  return parser.parse(argc, argv);
+    throw std::runtime_error("STUB: not implemented");
 }
 
 inline ParseResult
 OptionParser::parse(int argc, const char* const* argv)
 {
-  int current = 1;
-  bool consume_remaining = false;
-  auto next_positional = m_positional.begin();
-
-  std::vector<std::string> unmatched;
-
-  while (current < argc)
-  {
-    if (strcmp(argv[current], "--") == 0)
-    {
-      consume_remaining = true;
-      ++current;
-      break;
-    }
-    bool matched = false;
-    values::parser_tool::ArguDesc argu_desc =
-        values::parser_tool::ParseArgument(argv[current], matched);
-
-    if (!matched)
-    {
-      //not a flag
-
-      // but if it starts with a `-`, then it's an error
-      if (argv[current][0] == '-' && argv[current][1] != '\0') {
-        if (!m_allow_unrecognised) {
-          throw_or_mimic<exceptions::invalid_option_syntax>(argv[current]);
-        }
-      }
-
-      //if true is returned here then it was consumed, otherwise it is
-      //ignored
-      if (consume_positional(argv[current], next_positional))
-      {
-      }
-      else
-      {
-        unmatched.emplace_back(argv[current]);
-      }
-      //if we return from here then it was parsed successfully, so continue
-    }
-    else
-    {
-      //short or long option?
-      if (argu_desc.grouping)
-      {
-        const std::string& s = argu_desc.arg_name;
-
-        for (std::size_t i = 0; i != s.size(); ++i)
-        {
-          std::string name(1, s[i]);
-          auto iter = m_options.find(name);
-
-          if (iter == m_options.end())
-          {
-            if (m_allow_unrecognised)
-            {
-              unmatched.push_back(std::string("-") + s[i]);
-              continue;
-            }
-            //error
-            throw_or_mimic<exceptions::no_such_option>(name);
-          }
-
-          auto value = iter->second;
-
-          if (i + 1 == s.size())
-          {
-            //it must be the last argument
-            if (argu_desc.set_value) {
-              if(value->value().has_disabled_args()){
-                throw_or_mimic<exceptions::specified_disabled_args>(name);
-              }
-              parse_option(value, name, argu_desc.value);
-            }
-            else{
-              checked_parse_arg(argc, argv, current, value, name);
-            }
-          }
-          else if (value->value().has_implicit())
-          {
-            parse_option(value, name, value->value().get_implicit_value());
-          }
-          else if (i + 1 < s.size())
-          {
-            std::string arg_value = s.substr(i + 1);
-            parse_option(value, name, arg_value);
-            break;
-          }
-          else
-          {
-            //error
-            throw_or_mimic<exceptions::option_requires_argument>(name);
-          }
-        }
-      }
-      else if (argu_desc.arg_name.length() != 0)
-      {
-        const std::string& name = argu_desc.arg_name;
-
-        auto iter = m_options.find(name);
-
-        if (iter == m_options.end())
-        {
-          if (m_allow_unrecognised)
-          {
-            // keep unrecognised options in argument list, skip to next argument
-            unmatched.emplace_back(argv[current]);
-            ++current;
-            continue;
-          }
-          //error
-          throw_or_mimic<exceptions::no_such_option>(name);
-        }
-
-        auto opt = iter->second;
-
-        //equals provided for long option?
-        if (argu_desc.set_value)
-        {
-          if(opt->value().has_disabled_args()){
-            throw_or_mimic<exceptions::specified_disabled_args>(name);
-          }
-          //parse the option given
-
-          parse_option(opt, name, argu_desc.value);
-        }
-        else
-        {
-          //parse the next argument
-          checked_parse_arg(argc, argv, current, opt, name);
-        }
-      }
-
-    }
-
-    ++current;
-  }
-
-  for (auto& opt : m_options)
-  {
-    auto& detail = opt.second;
-    const auto& value = detail->value();
-
-    auto& store = m_parsed[detail->hash()];
-
-    if (value.has_default()) {
-      if (!store.count() && !store.has_default()) {
-        parse_default(detail);
-      }
-    }
-    else {
-      parse_no_value(detail);
-    }
-  }
-
-  if (consume_remaining)
-  {
-    while (current < argc)
-    {
-      if (!consume_positional(argv[current], next_positional)) {
-        break;
-      }
-      ++current;
-    }
-
-    //adjust argv for any that couldn't be swallowed
-    while (current != argc) {
-      unmatched.emplace_back(argv[current]);
-      ++current;
-    }
-  }
-
-  finalise_aliases();
-
-  ParseResult parsed(std::move(m_keys), std::move(m_parsed), std::move(m_sequential), std::move(m_defaults), std::move(unmatched));
-  return parsed;
+    throw std::runtime_error("STUB: not implemented");
 }
 
 inline
 void
 OptionParser::finalise_aliases()
 {
-  for (auto& option: m_options)
-  {
-    auto& detail = *option.second;
-    auto hash = detail.hash();
-    m_keys[detail.short_name()] = hash;
-    for(const auto& long_name : detail.long_names()) {
-      m_keys[long_name] = hash;
-    }
-
-    m_parsed.emplace(hash, OptionValue());
-  }
+    throw std::runtime_error("STUB: not implemented");
 }
 
 inline
@@ -2917,7 +2119,7 @@ Options::add_option
   const Option& option
 )
 {
-    add_options(group, {option});
+    throw std::runtime_error("STUB: not implemented");
 }
 
 inline
@@ -2932,33 +2134,7 @@ Options::add_option
   std::string arg_help
 )
 {
-  auto stringDesc = toLocalString(std::move(desc));
-  auto option = std::make_shared<OptionDetails>(s, l, stringDesc, value);
-
-  if (!s.empty())
-  {
-    add_one_option(s, option);
-  }
-
-  for(const auto& long_name : l) {
-    add_one_option(long_name, option);
-  }
-
-  //add the help details
-
-  if (m_help.find(group) == m_help.end())
-  {
-    m_group.push_back(group);
-  }
-
-  auto& options = m_help[group];
-
-  options.options.emplace_back(HelpOptionDetails{s, l, stringDesc,
-      value->has_default(), value->get_default_value(),
-      value->has_implicit(), value->get_implicit_value(),
-      std::move(arg_help),
-      value->is_container(),
-      value->is_boolean()});
+    throw std::runtime_error("STUB: not implemented");
 }
 
 inline
@@ -2969,91 +2145,14 @@ Options::add_one_option
   const std::shared_ptr<OptionDetails>& details
 )
 {
-  auto in = m_options->emplace(option, details);
-
-  if (!in.second)
-  {
-    throw_or_mimic<exceptions::option_already_exists>(option);
-  }
+    throw std::runtime_error("STUB: not implemented");
 }
 
 inline
 String
 Options::help_one_group(const std::string& g) const
 {
-  using OptionHelp = std::vector<std::pair<String, String>>;
-
-  String result;
-
-  auto group = m_help.find(g);
-  if (group == m_help.end())
-  {
-    return result;
-  }
-
-  OptionHelp format;
-
-  std::size_t longest = 0;
-
-  if (!g.empty())
-  {
-    result += toLocalString(" " + g + " options:\n");
-  }
-
-  for (const auto& o : group->second.options)
-  {
-    if (o.l.size() &&
-        m_positional_set.find(o.l.front()) != m_positional_set.end() &&
-        !m_show_positional)
-    {
-      continue;
-    }
-
-    auto s = format_option(o);
-    longest = (std::max)(longest, stringLength(s));
-    format.push_back(std::make_pair(s, String()));
-  }
-  longest = (std::min)(longest, OPTION_LONGEST);
-
-  //widest allowed description -- min 10 chars for helptext/line
-  std::size_t allowed = 10;
-  if (m_width > allowed + longest + OPTION_DESC_GAP)
-  {
-    allowed = m_width - longest - OPTION_DESC_GAP;
-  }
-
-  auto fiter = format.begin();
-  for (const auto& o : group->second.options)
-  {
-    if (o.l.size() &&
-        m_positional_set.find(o.l.front()) != m_positional_set.end() &&
-        !m_show_positional)
-    {
-      continue;
-    }
-
-    auto d = format_description(o, longest + OPTION_DESC_GAP, allowed, m_tab_expansion);
-
-    result += fiter->first;
-
-    if (stringLength(fiter->first) > longest)
-    {
-      result += '\n';
-      result += toLocalString(std::string(longest + OPTION_DESC_GAP, ' '));
-    }
-    else
-    {
-      result += toLocalString(std::string(longest + OPTION_DESC_GAP -
-        stringLength(fiter->first),
-        ' '));
-    }
-    result += d;
-    result += '\n';
-
-    ++fiter;
-  }
-
-  return result;
+    throw std::runtime_error("STUB: not implemented");
 }
 
 inline
@@ -3064,75 +2163,35 @@ Options::generate_group_help
   const std::vector<std::string>& print_groups
 ) const
 {
-  for (std::size_t i = 0; i != print_groups.size(); ++i)
-  {
-    const String& group_help_text = help_one_group(print_groups[i]);
-    if (empty(group_help_text))
-    {
-      continue;
-    }
-    result += group_help_text;
-    if (i < print_groups.size() - 1)
-    {
-      result += '\n';
-    }
-  }
+    throw std::runtime_error("STUB: not implemented");
 }
 
 inline
 void
 Options::generate_all_groups_help(String& result) const
 {
-  generate_group_help(result, m_group);
+    throw std::runtime_error("STUB: not implemented");
 }
 
 inline
 std::string
 Options::help(const std::vector<std::string>& help_groups, bool print_usage) const
 {
-  String result = m_help_string;
-  if(print_usage)
-  {
-    result+= "\nUsage:\n  " + toLocalString(m_program);
-  }
-
-  if (!m_custom_help.empty())
-  {
-    result += " " + toLocalString(m_custom_help);
-  }
-
-  if (!m_positional.empty() && !m_positional_help.empty()) {
-    result += " " + toLocalString(m_positional_help);
-  }
-
-  result += "\n\n";
-
-  result = wrap_text(result, m_width, 0);
-
-  if (help_groups.empty())
-  {
-    generate_all_groups_help(result);
-  }
-  else
-  {
-    generate_group_help(result, help_groups);
-  }
-
-  return toUTF8String(result);
+    throw std::runtime_error("STUB: not implemented");
 }
 
 inline
 std::vector<std::string>
 Options::groups() const
 {
-  return m_group;
+    throw std::runtime_error("STUB: not implemented");
 }
 
 inline
 const HelpGroupDetails&
 Options::group_help(const std::string& group) const
 {
-  return m_help.at(group);
+    throw std::runtime_error("STUB: not implemented");
 }
 
 } // namespace cxxopts
